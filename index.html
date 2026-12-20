@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribute 76 · Secret Endings</title>
+<meta name="description" content="Enter a code from Tribute 76 to unlock a secret ending.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e2b04f;--ember:#ff6a45;--teal:#7fe0d0;--ink:#0b0d0c;--fog:#b8c2bb}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#060505 radial-gradient(ellipse at 50% 120%,#3a1608 0%,#120806 45%,#060505 100%) fixed;color:#eef1ec;font:400 18px/1.55 'Source Serif 4',Georgia,serif;display:flex;flex-direction:column;align-items:center;min-height:100%;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.embers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.embers i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffb070;box-shadow:0 0 8px #ff7a30;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx),-105vh);opacity:0}}
+main{position:relative;width:min(640px,92vw);margin:9vh 0 4vh;text-align:center}
+.kicker{font:400 15px/1 'Bebas Neue',sans-serif;letter-spacing:.35em;color:var(--gold);opacity:.85}
+h1{font:400 clamp(56px,13vw,104px)/.9 'Bebas Neue',sans-serif;letter-spacing:.04em;margin:.25em 0 .1em}
+h1 span{color:var(--ember)}
+.sub{color:var(--fog);font-style:italic;margin-bottom:2.2em}
+form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+input{flex:1 1 300px;max-width:420px;background:rgba(0,0,0,.55);border:1.5px solid #5a4a30;border-radius:6px;color:#fff;font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:.18em;padding:14px 18px;text-align:center;text-transform:uppercase;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(226,176,79,.15)}
+button{background:var(--gold);color:#1a1206;border:0;border-radius:6px;font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:.14em;padding:14px 26px;cursor:pointer;transition:transform .1s,filter .2s}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
+button[disabled]{filter:grayscale(.7) brightness(.7);cursor:wait}
+.msg{min-height:1.6em;margin:1.1em 0 0;color:var(--fog)}
+.msg.bad{color:var(--ember)}.msg.good{color:var(--teal)}
+.bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:.8em auto 0;width:min(420px,100%);opacity:0;transition:opacity .2s}
+.bar.on{opacity:1}.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .15s}
+.player{display:none;margin:2em auto 0;border:1px solid #2c3a36;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.player.on{display:block}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.found{display:flex;justify-content:center;gap:14px;margin:2.4em 0 0}
+.found b{width:46px;height:46px;border-radius:50%;border:1.5px solid #4a4030;display:grid;place-items:center;font:400 22px/1 'Bebas Neue',sans-serif;color:#5a5040;transition:all .4s}
+.found b.got{border-color:var(--teal);color:#0b1a17;background:var(--teal);box-shadow:0 0 18px rgba(127,224,208,.45)}
+.count{color:var(--fog);font-size:15px;margin-top:.6em}
+.how{margin:3em auto 0;max-width:520px;color:#8f9a93;font-size:15px;text-align:left;border-top:1px solid #2a2420;padding-top:1.4em}
+.how h2{font:400 18px/1 'Bebas Neue',sans-serif;letter-spacing:.2em;color:var(--gold);margin-bottom:.6em}
+.how li{margin:.3em 0 .3em 1.1em}
+footer{margin-top:auto;padding:2em 0 1.4em;color:#6f6a62;font-size:14px}
+footer b{color:var(--gold);font-weight:600}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.embers{display:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="embers" id="embers"></div>
+<main>
+  <div class="kicker">The 76th Hunger Games</div>
+  <h1>Tribute<span>.</span></h1>
+  <p class="sub">Found a code in the arena? Enter it to unlock a secret ending.</p>
+
+  <form id="f" autocomplete="off">
+    <input id="code" placeholder="ENTER CODE" aria-label="Secret code" spellcheck="false" autocapitalize="characters">
+    <button id="go" type="submit">Unlock</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="bar" id="bar"><i></i></div>
+
+  <div class="player" id="player"><video id="vid" controls playsinline></video></div>
+
+  <div class="found" id="found"><b>1</b><b>2</b><b>3</b></div>
+  <p class="count" id="count">0 of 3 secret endings found</p>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <ul>
+      <li>Each path through the video hides one code, for a single moment.</li>
+      <li>When a choice card says “use code 1, 2 or 3”, that’s your cue.</li>
+      <li>Type the word only. Spaces and capitals don’t matter.</li>
+      <li>Found one? Don’t spoil it in the comments.</li>
+    </ul>
+  </div>
+</main>
+<footer>A choose-your-path story by <b id="chan">Mockingjay Maisie</b></footer>
+
+<script>
+// ---- settings ----
+const FILES_DIR = 'secrets/';        // folder holding the encrypted .bin files
+const KDF_ROUNDS = 150000;           // must match encrypt_secrets.py
+
+// ---- crypto helpers: the code is the key, the page stores no answers ----
+const te = new TextEncoder();
+const norm = s => s.toUpperCase().replace(/^\s*CODE\s*\d\s*[:\-]?\s*/,'').replace(/[^A-Z0-9]/g,'');
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function fileId(code){ return hex(await crypto.subtle.digest('SHA-256', te.encode('t76-id:'+code))).slice(0,24); }
+async function aesKey(code){
+  const base = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:te.encode('t76-key-salt'), iterations:KDF_ROUNDS, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+}
+
+// ---- found tracker (best effort; storage can be unavailable) ----
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('t76found')||'[]'); }catch(e){ return []; } },
+  add(n){ try{ const a=store.get(); if(!a.includes(n)){ a.push(n); localStorage.setItem('t76found', JSON.stringify(a)); } }catch(e){} }
+};
+function showFound(){
+  const got = store.get();
+  document.querySelectorAll('#found b').forEach((b,i)=>b.classList.toggle('got', got.includes(i+1)));
+  document.getElementById('count').textContent = `${got.length} of 3 secret endings found`;
+}
+
+// ---- UI ----
+const $ = id => document.getElementById(id);
+const msg = (t, cls='') => { $('msg').textContent = t; $('msg').className = 'msg ' + cls; };
+const WRONG = ['That code doesn’t open anything.', 'The Capitol doesn’t recognise that code.', 'Nothing. Look closer in the arena.', 'Wrong code, tribute. Try again.'];
+let wrongN = 0, objectUrl = null;
+
+async function fetchWithProgress(url){
+  const res = await fetch(url, {cache:'no-store'});
+  if(!res.ok) return null;
+  const total = +res.headers.get('content-length') || 0;
+  if(!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  $('bar').classList.add('on');
+  for(;;){ const {done, value} = await reader.read(); if(done) break; chunks.push(value); got += value.length; $('bar').firstChild.style.width = (100*got/total).toFixed(1)+'%'; }
+  const out = new Uint8Array(got); let o = 0; for(const c of chunks){ out.set(c, o); o += c.length; }
+  return out;
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = norm($('code').value);
+  if(!code){ msg('Type the code you found.', 'bad'); return; }
+  $('go').disabled = true; msg('Checking…'); $('bar').firstChild.style.width = '0';
+  try{
+    const id = await fileId(code);
+    const data = await fetchWithProgress(FILES_DIR + id + '.bin');
+    if(!data){
+      msg(WRONG[wrongN++ % WRONG.length], 'bad');
+      $('code').classList.remove('shake'); void $('code').offsetWidth; $('code').classList.add('shake');
+      return;
+    }
+    msg('Unlocking…');
+    const key = await aesKey(code);
+    const n = data[0];                       // ending number, stored in the clear
+    const iv = data.slice(1, 13);
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data.slice(13));
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(new Blob([plain], {type:'video/mp4'}));
+    $('vid').src = objectUrl; $('player').classList.add('on');
+    $('vid').play().catch(()=>{});
+    store.add(n); showFound();
+    msg(`Secret ending ${n} unlocked.`, 'good');
+    $('player').scrollIntoView({behavior:'smooth', block:'center'});
+  }catch(err){
+    console.error(err);
+    msg('Something went wrong unlocking that. Try again in a moment.', 'bad');
+  }finally{
+    $('go').disabled = false; setTimeout(()=>$('bar').classList.remove('on'), 400);
+  }
+});
+
+// ---- embers ----
+(()=>{ const box = $('embers'); for(let i=0;i<26;i++){ const s=document.createElement('i'); s.style.left=(Math.random()*100)+'%'; s.style.setProperty('--dx',(Math.random()*120-60)+'px'); s.style.animationDuration=(9+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*20)+'s'; box.appendChild(s);} })();
+showFound();
+</script>
+</body>
+</html>
